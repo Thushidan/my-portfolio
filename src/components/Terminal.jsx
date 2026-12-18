@@ -2,10 +2,12 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { TerminalSquare } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { experience, profile, skillGroups } from '../data/profile'
+import { BOT_NAME } from '../data/tour'
+import { novaEmit, useNovaEvent } from '../lib/novaEvents'
 import SectionHeading from './SectionHeading'
 
 const SECTIONS = ['about', 'skills', 'experience', 'contact']
-const SUGGESTIONS = ['help', 'about', 'skills', 'experience', 'contact', 'goto skills']
+const SUGGESTIONS = ['help', 'about', 'skills', 'experience', 'contact', 'tour']
 
 const link = (href, text) => (
   <a
@@ -27,6 +29,7 @@ const COMMANDS = {
     { text: '  education    my degree' },
     { text: '  contact      how to reach me' },
     { text: '  goto <name>  jump to a section (about, skills, experience, contact)' },
+    { text: `  tour         ask ${BOT_NAME} for a guided tour` },
     { text: '  whoami       who you are' },
     { text: '  clear        clear the screen' },
     { text: 'Tip: Tab autocompletes, ↑ and ↓ browse history.', tone: 'muted' },
@@ -49,6 +52,10 @@ const COMMANDS = {
     { text: <>Send a message to {link(`mailto:${profile.email}`, profile.email)} and let&apos;s talk.</> },
   ],
   sudo: () => [{ text: "Permission denied. But you don't need root here: try 'hire'.", tone: 'error' }],
+  tour: () => {
+    novaEmit('start-tour')
+    return [{ text: `Summoning ${BOT_NAME}… taking you back to the start.`, tone: 'accent' }]
+  },
 }
 
 const COMPLETIONS = [...Object.keys(COMMANDS).filter((c) => c !== 'sudo'), 'clear', ...SECTIONS.map((s) => `goto ${s}`)]
@@ -77,6 +84,22 @@ export default function Terminal() {
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'center center'] })
   const rotateX = useTransform(scrollYProgress, [0, 1], [28, 0])
   const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1])
+
+  // Nova can type a command in, one key at a time, then run it.
+  const typingTimers = useRef([])
+  useEffect(() => () => typingTimers.current.forEach(clearTimeout), [])
+  useNovaEvent('terminal-run', (command) => {
+    typingTimers.current.forEach(clearTimeout)
+    typingTimers.current = [...command].map((_, i) =>
+      setTimeout(() => setValue(command.slice(0, i + 1)), 70 * (i + 1)),
+    )
+    typingTimers.current.push(
+      setTimeout(() => {
+        run(command)
+        setValue('')
+      }, 70 * command.length + 300),
+    )
+  })
 
   useEffect(() => {
     const el = outputRef.current

@@ -42,7 +42,7 @@ export default function CursorGlow() {
       />
       <motion.div
         aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[60] -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-300/70"
+        className="pointer-events-none fixed top-0 left-0 z-[120] -translate-x-1/2 -translate-y-1/2 rounded-full border border-emerald-300/70"
         style={{ x: ringX, y: ringY }}
         animate={{
           width: hovering ? 48 : 22,

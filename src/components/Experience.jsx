@@ -2,12 +2,14 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion'
 import { ChevronDown } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { experience } from '../data/profile'
+import { useNovaEvent } from '../lib/novaEvents'
 import SectionHeading from './SectionHeading'
 
 const ease = [0.16, 1, 0.3, 1]
 
 function Job({ job, index }) {
   const [open, setOpen] = useState(index === 0)
+  useNovaEvent('experience-open-all', () => setOpen(true))
   const panelId = `job-panel-${index}`
 
   return (

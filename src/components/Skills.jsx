@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { skillFilters, skillGroups } from '../data/profile'
+import { useNovaEvent } from '../lib/novaEvents'
 import SectionHeading from './SectionHeading'
 import TiltCard from './TiltCard'
 
@@ -28,6 +29,7 @@ function Marquee() {
 
 export default function Skills() {
   const [filter, setFilter] = useState('all')
+  useNovaEvent('skills-filter', (id) => setFilter(id))
   const visible = skillGroups.filter((group) => filter === 'all' || group.category === filter)
 
   return (

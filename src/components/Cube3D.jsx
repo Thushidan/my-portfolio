@@ -1,6 +1,7 @@
 import { motion, useAnimationFrame, useMotionValue, useReducedMotion } from 'framer-motion'
 import { Code2, Database, GitBranch, Hand, Layers, Palette, PenTool } from 'lucide-react'
 import { useRef } from 'react'
+import { useNovaEvent } from '../lib/novaEvents'
 
 const FACES = [
   { icon: Code2, label: 'React', transform: 'rotateY(0deg)' },
@@ -18,6 +19,10 @@ export default function Cube3D() {
   const rotateY = useMotionValue(35)
   const dragging = useRef(false)
   const spin = useRef(0)
+
+  useNovaEvent('spin-cube', () => {
+    spin.current = 16
+  })
 
   useAnimationFrame((_, delta) => {
     if (dragging.current) return

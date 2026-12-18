@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Check, Copy, GitBranch, Mail, Palette, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { profile } from '../data/profile'
+import { useNovaEvent } from '../lib/novaEvents'
 import Magnetic from './Magnetic'
 import SectionHeading from './SectionHeading'
 
@@ -12,6 +13,7 @@ const ease = [0.16, 1, 0.3, 1]
 
 export default function Contact() {
   const [copyState, setCopyState] = useState('idle')
+  useNovaEvent('copy-email', () => copyEmail())
 
   useEffect(() => {
     if (copyState === 'idle') return
