@@ -1,24 +1,30 @@
 <!doctype html>
-<html lang="en" class="bg-black">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
-    <meta
-      name="description"
-      content="Thushidan Pathmanathan, Senior Software Engineer and UI/UX engineer with 6+ years designing and building scalable React interfaces."
-    />
-    <meta property="og:title" content="Thushidan Pathmanathan | Senior Software Engineer" />
-    <meta
-      property="og:description"
-      content="UI/UX-minded software engineer building scalable React interfaces, design systems and end-to-end product features."
-    />
-    <meta property="og:type" content="website" />
-    <title>Thushidan Pathmanathan | Senior Software Engineer</title>
+    <meta name="theme-color" content="#030504" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--seo-->
+    <!--jsonld-->
+    <script>
+      // Before the first paint: first-time visitors get the portal; Calm mode applies at once.
+      var saved = {}
+      try {
+        saved = (JSON.parse(localStorage.getItem('realm-of-thushidan')) || {}).state || {}
+      } catch (error) {}
+      document.documentElement.setAttribute('data-intro', saved.introSeen ? 'seen' : 'new')
+      if (saved.calmMode) document.documentElement.setAttribute('data-calm', '')
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <noscript>
+      <p style="color: #dce8e1; background: #030504; padding: 1rem 1.5rem; font-family: sans-serif">
+        The magic is resting (JavaScript is off), but every page can still be read. Contact:
+        <a style="color: #2be47f" href="mailto:robertthushidan@gmail.com">robertthushidan@gmail.com</a>
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

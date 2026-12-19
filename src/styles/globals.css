@@ -1,0 +1,244 @@
+@import 'tailwindcss';
+
+/* ── "Dark Arcane" design tokens ─────────────────────────────────────────────
+   ~70% black tones, 20% green (dominant magic), 10% blue (counter-energy).
+   The default Tailwind palette is removed so only these colours can be used. */
+/* First-time visitors (set before first paint by the script in index.html):
+   the portal shows and the camp waits behind it. Without JS, neither applies. */
+@custom-variant intro-new (html[data-intro='new'] &);
+/* The head script always sets data-intro, so without it JavaScript is off. */
+@custom-variant no-js (html:not([data-intro]) &);
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-void: #030504; /* base background */
+  --color-obsidian: #0a0f0d; /* panels, cards */
+  --color-crypt: #111a16; /* raised surfaces, inputs */
+  --color-moss: #0f3d2b; /* dark green fog, gradients */
+  --color-venom: #2be47f; /* primary accent: spectral green fire */
+  --color-toxic: #a3ff4f; /* rare highlight: shard found, success */
+  --color-abyss: #071a33; /* deep navy: sky, water */
+  --color-spectral: #3ba4ff; /* secondary accent: electric blue */
+  --color-frost: #9ed8ff; /* light blue highlights, active states */
+  --color-bone: #dce8e1; /* body text */
+  --color-ash: #8a9c94; /* muted text, captions, borders */
+  --color-hex: #ff4d5e; /* errors only */
+
+  --font-display: 'Cinzel Variable', 'Cinzel', Georgia, serif;
+  --font-sans: 'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid type scale */
+  --text-body: clamp(1rem, 0.25vw + 0.95rem, 1.125rem);
+  --text-body--line-height: 1.65;
+  --text-lead: clamp(1.125rem, 0.6vw + 1rem, 1.375rem);
+  --text-lead--line-height: 1.55;
+  --text-realm: clamp(2.25rem, 3.5vw + 1.25rem, 4rem);
+  --text-realm--line-height: 1.08;
+  --text-hero: clamp(2.6rem, 6vw + 1rem, 6rem);
+  --text-hero--line-height: 1.02;
+
+  --animate-fog: fog-drift 60s linear infinite;
+  --animate-rune-pulse: rune-pulse 3.2s ease-in-out infinite;
+
+  @keyframes fog-drift {
+    to {
+      background-position: -1200px 0;
+    }
+  }
+
+  @keyframes rune-pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-void);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  /* No body background: it would paint over the fixed realm backdrop. */
+  body {
+    min-height: 100svh;
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-venom) 32%, transparent);
+    color: var(--color-bone);
+  }
+
+  /* Venom focus ring with a spectral outer ring, visible on every surface. */
+  :focus-visible {
+    outline: 2px solid var(--color-venom);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-spectral) 55%, transparent);
+  }
+}
+
+/* Thin venom → spectral gradient border on an obsidian surface. */
+@utility grimoire-border {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-obsidian), var(--color-obsidian)) padding-box,
+    linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--color-venom) 70%, transparent),
+        color-mix(in oklab, var(--color-moss) 90%, transparent) 45%,
+        color-mix(in oklab, var(--color-spectral) 70%, transparent)
+      )
+      border-box;
+}
+
+/* A subtly torn, burnt bottom edge. */
+@utility torn-edge {
+  --torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h60v4l-3 2-4-1-5 3-3-2-6 3-4-2-5 2-3-1-6 2-4-3-5 2-3-1-4 3-5-2V0z'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(#000, #000), var(--torn);
+  mask-size:
+    100% calc(100% - 9px),
+    90px 10px;
+  mask-position:
+    top left,
+    bottom left;
+  mask-repeat: no-repeat, repeat-x;
+}
+
+@utility glow-venom {
+  box-shadow:
+    0 0 24px color-mix(in oklab, var(--color-venom) 35%, transparent),
+    inset 0 0 12px color-mix(in oklab, var(--color-venom) 15%, transparent);
+}
+
+@utility text-glow {
+  text-shadow: 0 0 28px color-mix(in oklab, var(--color-venom) 45%, transparent);
+}
+
+/* Slow green fog for the bottom of scenes. The 1200px tile repeats sideways
+   and drifts by exactly one tile, so each glow that crosses a tile edge is drawn
+   again one tile over (at -30%, 0% and 120%); otherwise a hard seam shows. */
+@utility fog {
+  background-image:
+    radial-gradient(
+      60% 80% at 20% 100%,
+      color-mix(in oklab, var(--color-moss) 85%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 80% at 120% 100%,
+      color-mix(in oklab, var(--color-moss) 85%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at 70% 100%,
+      color-mix(in oklab, var(--color-moss) 70%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 70% at -30% 100%,
+      color-mix(in oklab, var(--color-moss) 70%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 60% at 100% 100%,
+      color-mix(in oklab, var(--color-abyss) 80%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 60% at 0% 100%,
+      color-mix(in oklab, var(--color-abyss) 80%, transparent),
+      transparent 70%
+    );
+  background-size: 1200px 100%;
+  background-repeat: repeat-x;
+}
+
+/* ── Calm mode and reduced motion: stop all CSS animation. ─────────────────── */
+html[data-calm] *,
+html[data-calm] *::before,
+html[data-calm] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Print: the Traveller's shortcut becomes a black-on-white CV. ──────────── */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    /* A dark colour scheme would also paint the page margins dark. */
+    color-scheme: light !important;
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 10.5pt;
+  }
+
+  [data-hud],
+  .no-print {
+    display: none !important;
+  }
+
+  .print-plain,
+  .print-plain * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    border-color: #bbb !important;
+  }
+
+  .print-plain a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+
+  .print-plain ::marker {
+    color: #000 !important;
+  }
+
+  .print-plain h2,
+  .print-plain h3 {
+    break-after: avoid;
+  }
+
+  .print-plain article {
+    break-inside: avoid;
+  }
+}
