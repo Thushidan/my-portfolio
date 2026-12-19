@@ -3,7 +3,10 @@ import Hud from '../components/global/Hud'
 import MapNav from '../components/global/MapNav'
 import RealmBackdrop from '../components/global/RealmBackdrop'
 import RouteAnnouncer from '../components/global/RouteAnnouncer'
+import ShardFlight from '../components/global/ShardFlight'
 import SiteFooter from '../components/global/SiteFooter'
+import Toaster from '../components/global/Toaster'
+import WandererDock from '../components/wanderer/WandererDock'
 import AnimatedRoutes from './AnimatedRoutes'
 import Providers from './Providers'
 
@@ -27,6 +30,9 @@ function Shell() {
       </main>
       <SiteFooter plain={plain} />
       {!plain && <MapNav />}
+      {!plain && <WandererDock />}
+      <Toaster />
+      <ShardFlight />
       <RouteAnnouncer />
     </>
   )

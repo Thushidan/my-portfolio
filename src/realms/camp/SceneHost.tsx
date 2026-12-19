@@ -1,38 +1,12 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import SceneBoundary from '../../components/three/SceneBoundary'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { isMobileDevice, webglAvailable } from '../../lib/webgl'
 import { live, useScene } from '../../scene/sceneBus'
 
 // three.js, R3F and drei live in this chunk, loaded after the page is ready.
 const World = lazy(() => import('../../scene/World'))
-
-class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch() {
-    useScene.getState().setFailed()
-  }
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
-}
-
-// True only for hardware-accelerated WebGL. Where the browser would draw in
-// software (no GPU, a blocked driver, some virtual machines) the 3D world would
-// be slow and drain the battery, so those visitors keep the painted 2D realm.
-function webglAvailable() {
-  try {
-    const canvas = document.createElement('canvas')
-    const options: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true }
-    const gl = canvas.getContext('webgl2', options) ?? canvas.getContext('webgl', options)
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-    return Boolean(gl)
-  } catch {
-    return false
-  }
-}
 
 // Lantern light: the scene is dimmed except around Lumen's lantern, or around
 // the dialogue choice under the pointer or keyboard focus.
@@ -93,7 +67,7 @@ export default function SceneHost() {
       useScene.getState().setFailed()
       return
     }
-    const mobile = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
+    const mobile = isMobileDevice()
     const begin = () => setDevice({ mobile })
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(begin, { timeout: 1200 })
@@ -120,7 +94,7 @@ export default function SceneHost() {
       <div
         className={`absolute inset-0 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}
       >
-        <SceneBoundary>
+        <SceneBoundary onError={() => useScene.getState().setFailed()}>
           <Suspense fallback={null}>
             <World calm={calm} mobile={device.mobile} />
           </Suspense>

@@ -1,23 +1,31 @@
 import { ChevronRight, Flame, RotateCcw } from 'lucide-react'
-import type { Ref } from 'react'
+import { useId, type ReactNode, type Ref } from 'react'
 import type { Dialogue } from './useDialogue'
 
-type Props = { dialogue: Dialogue; speaker: string; ref?: Ref<HTMLElement> }
+type Props = {
+  dialogue: Dialogue
+  speaker: string
+  ref?: Ref<HTMLElement>
+  /** Extra controls beside Continue (the dock puts its Close button here). */
+  actions?: ReactNode
+  className?: string
+}
 
 // Lumen's speech. The visible text types out; a hidden live region gives screen
 // readers each whole line. Continue (click or Enter) completes a line at once.
-export default function DialogueBox({ dialogue, speaker, ref }: Props) {
+export default function DialogueBox({ dialogue, speaker, ref, actions, className = '' }: Props) {
   const { line, shown, typing, finished, last } = dialogue
+  const nameId = useId()
   const waiting = shown.length === 0
 
   return (
     <section
       ref={ref}
       tabIndex={-1}
-      aria-labelledby="speaker-name"
-      className="grimoire-border relative rounded-2xl bg-obsidian/85 px-5 pt-4 pb-2 backdrop-blur-md outline-none focus-visible:shadow-none focus-visible:outline-none sm:px-6"
+      aria-labelledby={nameId}
+      className={`grimoire-border relative rounded-2xl bg-obsidian/85 px-5 pt-4 pb-2 backdrop-blur-md outline-none focus-visible:shadow-none focus-visible:outline-none sm:px-6 ${className}`}
     >
-      <p id="speaker-name" className="flex items-center gap-2 font-display text-sm font-bold text-venom">
+      <p id={nameId} className="flex items-center gap-2 font-display text-sm font-bold text-venom">
         <Flame className="size-4" aria-hidden />
         {speaker}
         <span className="font-sans text-xs font-normal text-ash">· your guide</span>
@@ -40,7 +48,8 @@ export default function DialogueBox({ dialogue, speaker, ref }: Props) {
       </p>
 
       {/* Left on phones, where the floating map button sits bottom-right. */}
-      <div className="mt-1 flex justify-start sm:justify-end">
+      <div className="mt-1 flex flex-wrap items-center justify-start gap-1 sm:justify-end">
+        {actions}
         <button
           type="button"
           onClick={dialogue.advance}

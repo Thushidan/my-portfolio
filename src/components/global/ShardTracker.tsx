@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { pages, REALM_IDS, type RealmId } from '../../data/realms'
 import { selectShardCount, useGameStore } from '../../store/useGameStore'
+import { useFx } from '../../store/useFx'
 import RuneGlyph, { type RuneName } from '../ui/RuneGlyph'
 
 const SHARD_RUNES: Record<RealmId, RuneName> = {
@@ -10,10 +11,11 @@ const SHARD_RUNES: Record<RealmId, RuneName> = {
   post: 'spark',
 }
 
-function Shard({ found, rune }: { found: boolean; rune: RuneName }) {
+function Shard({ found, rune, realm }: { found: boolean; rune: RuneName; realm: RealmId }) {
   return (
     <motion.span
       aria-hidden
+      data-shard-slot={realm}
       initial={false}
       animate={found ? { scale: [1, 1.4, 1] } : { scale: 1 }}
       transition={{ duration: 0.6 }}
@@ -33,6 +35,8 @@ function Shard({ found, rune }: { found: boolean; rune: RuneName }) {
 export default function ShardTracker() {
   const shards = useGameStore((state) => state.shards)
   const count = useGameStore(selectShardCount)
+  // A shard still flying in lights its slot when it lands.
+  const arriving = useFx((state) => state.flight?.realm)
 
   return (
     <div
@@ -43,7 +47,7 @@ export default function ShardTracker() {
       <ul className="flex items-center gap-2.5">
         {REALM_IDS.map((realm) => (
           <li key={realm} title={`${pages[realm].name}: ${shards[realm] ? 'shard found' : 'not found yet'}`}>
-            <Shard found={shards[realm]} rune={SHARD_RUNES[realm]} />
+            <Shard found={shards[realm] && arriving !== realm} rune={SHARD_RUNES[realm]} realm={realm} />
             <span className="sr-only">
               {pages[realm].name}: {shards[realm] ? 'found' : 'not found yet'}
             </span>
