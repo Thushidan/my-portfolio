@@ -1,5 +1,5 @@
 import { animate, motion, useAnimate } from 'framer-motion'
-import { useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { pad, SECTION_IDS, sections, type SectionId } from '../data/sections'
 import { snap } from '../lib/assets'
 import { CURTAIN, EASE } from '../lib/motion'
@@ -8,20 +8,14 @@ import { seeded } from '../lib/random'
 export type WipeHandle = {
   /** Sweep the curtain over the page: up from the bottom going forward, down from the top going back. */
   cover(target: SectionId, forward: boolean): Promise<void>
-  /** Take the curtain away. `onOpen` runs as the new section starts to show. */
+  /** Take the curtain away. `onOpen` runs when the new section should start playing in. */
   reveal(forward: boolean, onOpen: () => void): Promise<void>
 }
 
 const HIDDEN = 'inset(100% 0% 0% 0%)'
 const CLOSED = 'inset(0% 0% 0% 0%)'
 const SNAP_TARGET: SectionId = 'experience'
-
-// The snap burns a hole in the photo that spreads out from the fingertips, its
-// edge glowing like paper catching fire. --hole runs from -16% (no hole) to 116% (gone).
-const HOLE =
-  'radial-gradient(circle farthest-corner at var(--fx) var(--fy), transparent var(--hole), #000 calc(var(--hole) + 16%))'
-const EDGE =
-  'radial-gradient(circle farthest-corner at var(--fx) var(--fy), transparent calc(var(--hole) - 2%), rgb(255 106 40 / 0.8) calc(var(--hole) + 4%), rgb(226 58 28 / 0.35) calc(var(--hole) + 9%), transparent calc(var(--hole) + 16%))'
+const BURN_SECONDS = 1.15
 
 // Sparks thrown off by the snap: mostly up and away, a few falling.
 const SPARKS = (() => {
@@ -57,70 +51,104 @@ function snapPoint(box: DOMRect, positionX: number) {
   return { x: left + snap.point.x * width, y: top + snap.point.y * height }
 }
 
+/**
+ * Burns a hole `hole`% of the way out from the point (from -16, none, to 116, all
+ * gone), with a glowing edge. Written straight into the styles every frame
+ * rather than through CSS variables, which some browsers don't repaint.
+ */
+function burn(curtain: HTMLElement, edge: HTMLElement, x: number, y: number, hole: number) {
+  const at = `circle farthest-corner at ${x}px ${y}px`
+  const mask = `radial-gradient(${at}, transparent ${hole}%, #000 ${hole + 16}%)`
+  curtain.style.setProperty('mask-image', mask)
+  curtain.style.setProperty('-webkit-mask-image', mask)
+  edge.style.background = `radial-gradient(${at}, transparent ${hole - 2}%, rgb(255 106 40 / 0.8) ${hole + 4}%, rgb(226 58 28 / 0.35) ${hole + 9}%, transparent ${hole + 16}%)`
+}
+
 // The curtain that sweeps across between sections: a wall of ember smoke with
 // the next section's name. Moving to Experience it carries the hooded snap
-// photo instead, and burns away from the snapping fingers.
+// photo instead: the fingers snap, and the photo burns away from them.
 export default function Wipe({ ref }: { ref: Ref<WipeHandle> }) {
   const [scope, run] = useAnimate<HTMLDivElement>()
+  const curtainRef = useRef<HTMLDivElement>(null)
+  const edgeRef = useRef<HTMLDivElement>(null)
+  const flareRef = useRef<HTMLSpanElement>(null)
+  const current = useRef<SectionId | null>(null)
   const [target, setTarget] = useState<SectionId | null>(null)
   const [visit, setVisit] = useState(0) // replays the photo's push-in on each cover
-  const [burst, setBurst] = useState(0) // fires a new shower of sparks on each snap
-  const current = useRef<SectionId | null>(null)
+  const [snapAt, setSnapAt] = useState<{ x: number; y: number; id: number } | null>(null)
   const snapping = target === SNAP_TARGET
 
   useImperativeHandle(
     ref,
     () => ({
       async cover(id, forward) {
+        const curtain = curtainRef.current
+        if (!curtain) return
         current.current = id
         setTarget(id)
         setVisit((count) => count + 1)
         const from = forward ? HIDDEN : 'inset(0% 0% 100% 0%)'
-        await run(
-          '[data-curtain]',
+        const sweep = run(
+          curtain,
           { clipPath: [from, CLOSED] },
           { duration: 0.75, ease: CURTAIN, delay: 0.15 },
         )
+        curtain.style.visibility = '' // hidden after a snap; the sweep starts from fully clipped
+        await sweep
       },
 
       async reveal(forward, onOpen) {
-        const root = scope.current
+        const curtain = curtainRef.current
+        const edge = edgeRef.current
+        const flare = flareRef.current
+        if (!curtain || !edge || !flare) return
+
         if (current.current === SNAP_TARGET) {
           // Find the fingertips on this screen, then snap: the fingers flare and throw sparks.
           const narrow = window.matchMedia('(max-width: 767px)').matches
-          const point = snapPoint(root.getBoundingClientRect(), narrow ? 0.63 : 0.5)
-          root.style.setProperty('--fx', `${point.x}px`)
-          root.style.setProperty('--fy', `${point.y}px`)
-          setBurst((count) => count + 1)
+          const { x, y } = snapPoint(scope.current.getBoundingClientRect(), narrow ? 0.63 : 0.5)
+          flare.style.left = `${x}px`
+          flare.style.top = `${y}px`
+          burn(curtain, edge, x, y, -16)
+          setSnapAt((last) => ({ x, y, id: (last?.id ?? 0) + 1 }))
           await Promise.all([
-            run(
-              '[data-flare]',
-              { opacity: [0, 1, 0.75], scale: [0.3, 1.35, 1] },
-              { duration: 0.55, ease: EASE },
-            ),
+            run(flare, { opacity: [0, 1, 0.75], scale: [0.3, 1.35, 1] }, { duration: 0.55, ease: EASE }),
             run(
               '[data-snap-photo]',
               { filter: ['brightness(1)', 'brightness(1.45)', 'brightness(1)'] },
               { duration: 0.6, ease: 'easeOut' },
             ),
           ])
-          onOpen()
+
+          // Burn away. The section plays in once most of the photo is gone, so
+          // the burn uncovers the portrait and the page then rises in, clean.
+          let opened = false
           await animate(0, 1, {
-            duration: 1.15,
+            duration: BURN_SECONDS,
             ease: [0.55, 0, 0.25, 1],
-            onUpdate: (v) => root.style.setProperty('--hole', `${-16 + v * 132}%`),
+            onUpdate: (v) => {
+              burn(curtain, edge, x, y, -16 + v * 132)
+              if (!opened && v > 0.6) {
+                opened = true
+                onOpen()
+              }
+            },
           })
-          await run('[data-curtain]', { clipPath: HIDDEN }, { duration: 0 })
-          await run('[data-flare]', { opacity: 0 }, { duration: 0 })
-          root.style.setProperty('--hole', '-16%')
+          if (!opened) onOpen()
+
+          // Switch the curtain off outright, then reset it out of sight for next time.
+          curtain.style.visibility = 'hidden'
+          edge.style.background = ''
+          curtain.style.removeProperty('mask-image')
+          curtain.style.removeProperty('-webkit-mask-image')
+          await Promise.all([
+            run(curtain, { clipPath: HIDDEN }, { duration: 0 }),
+            run(flare, { opacity: 0 }, { duration: 0 }),
+          ])
         } else {
           onOpen()
           const to = forward ? 'inset(0% 0% 100% 0%)' : HIDDEN
-          await run(
-            '[data-curtain]',
-            { clipPath: [CLOSED, to] },
-            { duration: 0.85, ease: CURTAIN, delay: 0.2 },
-          )
+          await run(curtain, { clipPath: [CLOSED, to] }, { duration: 0.85, ease: CURTAIN, delay: 0.2 })
         }
         current.current = null
         setTarget(null)
@@ -130,21 +158,8 @@ export default function Wipe({ ref }: { ref: Ref<WipeHandle> }) {
   )
 
   return (
-    <div
-      ref={scope}
-      aria-hidden
-      className="pointer-events-none absolute inset-0 z-50"
-      style={{ '--fx': '50%', '--fy': '50%', '--hole': '-16%' } as CSSProperties}
-    >
-      <div
-        data-curtain
-        className="absolute inset-0 overflow-hidden"
-        style={{
-          clipPath: HIDDEN,
-          maskImage: snapping ? HOLE : undefined,
-          WebkitMaskImage: snapping ? HOLE : undefined,
-        }}
-      >
+    <div ref={scope} aria-hidden className="pointer-events-none absolute inset-0 z-50">
+      <div ref={curtainRef} className="absolute inset-0 overflow-hidden" style={{ clipPath: HIDDEN }}>
         {/* Ember smoke: every section but Experience. */}
         <div className="absolute inset-0 bg-[linear-gradient(165deg,#ff5a1f_0%,#e23a1c_30%,#8f160d_62%,#160705_100%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_30%_30%,rgb(255_138_76/0.45),transparent_70%)]" />
@@ -174,11 +189,9 @@ export default function Wipe({ ref }: { ref: Ref<WipeHandle> }) {
             </picture>
           </motion.div>
           <span
-            data-flare
+            ref={flareRef}
             className="absolute size-[46vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 mix-blend-screen"
             style={{
-              left: 'var(--fx)',
-              top: 'var(--fy)',
               background:
                 'radial-gradient(closest-side, rgb(255 190 150 / 0.95), rgb(255 90 31 / 0.55) 30%, rgb(226 58 28 / 0.2) 60%, transparent)',
             }}
@@ -221,16 +234,15 @@ export default function Wipe({ ref }: { ref: Ref<WipeHandle> }) {
       </div>
 
       {/* Outside the curtain, so they stay over the page as the photo burns away. */}
-      {snapping && <div className="absolute inset-0 mix-blend-screen" style={{ background: EDGE }} />}
-      {snapping &&
-        burst > 0 &&
+      <div ref={edgeRef} className="absolute inset-0" />
+      {snapAt &&
         SPARKS.map((spark, i) => (
           <motion.span
-            key={`${burst}-${i}`}
+            key={`${snapAt.id}-${i}`}
             className={`absolute rounded-full ${spark.hot ? 'bg-[#ffd2b0]' : 'bg-ember'}`}
             style={{
-              left: 'var(--fx)',
-              top: 'var(--fy)',
+              left: snapAt.x,
+              top: snapAt.y,
               width: spark.size,
               height: spark.size,
               boxShadow: '0 0 10px 3px rgb(255 90 31 / 0.7)',

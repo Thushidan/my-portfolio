@@ -25,7 +25,7 @@ export const sections: Record<SectionId, Section> = {
     label: 'Experience',
     count: jobs.length,
     ghost: 'Journey',
-    photo: { x: -12, y: 2, scale: 1.24, shade: 0.62 },
+    photo: { x: 22, y: 6, scale: 1.5, shade: 0.3 },
   },
   work: {
     id: 'work',
