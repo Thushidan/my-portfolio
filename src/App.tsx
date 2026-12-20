@@ -1,7 +1,6 @@
 import {
   MotionConfig,
   motion,
-  useAnimate,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -16,10 +15,9 @@ import GridLines from './components/GridLines'
 import Header from './components/Header'
 import Menu from './components/Menu'
 import Preloader from './components/Preloader'
-import Wipe from './components/Wipe'
+import Wipe, { type WipeHandle } from './components/Wipe'
 import { owner } from './data/content'
 import { SECTION_IDS, sectionFromHash, sections, type SectionId } from './data/sections'
-import { CURTAIN } from './lib/motion'
 import About from './views/About'
 import Contact from './views/Contact'
 import Experience from './views/Experience'
@@ -43,8 +41,6 @@ const VIEW: Variants = {
   show: { transition: { delayChildren: 0.35, staggerChildren: 0.09 } },
   exit: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
 }
-
-const CLOSED = 'inset(0% 0% 0% 0%)'
 
 function introSeen() {
   try {
@@ -84,14 +80,14 @@ function canScroll(target: EventTarget | null, direction: number) {
 export default function App() {
   const reduce = useReducedMotion()
   const [section, setSection] = useState<SectionId>(() => sectionFromHash(window.location.hash))
-  const [target, setTarget] = useState<SectionId | null>(null)
-  const [leaving, setLeaving] = useState(false)
+  // leaving: the old view plays out; holding: the new view waits under the curtain.
+  const [phase, setPhase] = useState<'idle' | 'leaving' | 'holding'>('idle')
   const [workIndex, setWorkIndex] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [intro, setIntro] = useState(() => !reduce && !introSeen())
   const [ready, setReady] = useState(!intro)
   const [announcement, setAnnouncement] = useState('')
-  const [wipe, animateWipe] = useAnimate<HTMLDivElement>()
+  const wipe = useRef<WipeHandle>(null)
   const busy = useRef(false)
 
   // Pointer position for parallax, from -1 to 1 on each axis, smoothed.
@@ -114,7 +110,8 @@ export default function App() {
 
   // The transition: the view plays its exit, the curtain sweeps over (up when
   // moving forward, down when moving back), the section swaps underneath, and
-  // the curtain carries on off the other side as the new view plays in.
+  // the curtain carries on off the other side as the new view plays in. Moving
+  // to Experience, the curtain is the hooded snap instead (see Wipe).
   const swap = useCallback(
     async (id: SectionId, push: boolean) => {
       if (busy.current) return
@@ -122,26 +119,15 @@ export default function App() {
       if (push) window.history.pushState(null, '', `#${id}`)
       const forward = SECTION_IDS.indexOf(id) > SECTION_IDS.indexOf(section)
 
-      if (reduce || !wipe.current) {
+      const curtain = wipe.current
+      if (reduce || !curtain) {
         setSection(id)
       } else {
-        setTarget(id)
-        setLeaving(true)
-        const from = forward ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)'
-        const to = forward ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)'
-        await animateWipe(
-          wipe.current,
-          { clipPath: [from, CLOSED] },
-          { duration: 0.75, ease: CURTAIN, delay: 0.15 },
-        )
+        setPhase('leaving')
+        await curtain.cover(id, forward)
         setSection(id)
-        setLeaving(false)
-        await animateWipe(
-          wipe.current,
-          { clipPath: [CLOSED, to] },
-          { duration: 0.85, ease: CURTAIN, delay: 0.2 },
-        )
-        setTarget(null)
+        setPhase('holding')
+        await curtain.reveal(forward, () => setPhase('idle'))
       }
 
       setAnnouncement(
@@ -155,7 +141,7 @@ export default function App() {
           document.getElementById('view-title')?.focus({ preventScroll: true })
       })
     },
-    [section, reduce, wipe, animateWipe],
+    [section, reduce],
   )
 
   const go = useCallback(
@@ -325,7 +311,7 @@ export default function App() {
                 key={section}
                 className="h-full"
                 initial="hidden"
-                animate={!ready ? 'hidden' : leaving ? 'exit' : 'show'}
+                animate={!ready || phase === 'holding' ? 'hidden' : phase === 'leaving' ? 'exit' : 'show'}
                 variants={VIEW}
               >
                 <View />
@@ -334,7 +320,7 @@ export default function App() {
 
             <BottomBar />
             <Menu />
-            <Wipe ref={wipe} target={target} />
+            <Wipe ref={wipe} />
             {intro && <Preloader onLift={lift} onDone={done} />}
             <Cursor />
             <p aria-live="polite" className="sr-only">
