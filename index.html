@@ -2,28 +2,81 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#030504" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#060404" />
+    <title>Thushidan Pathmanathan — Senior Software Engineer &amp; UI/UX Engineer</title>
+    <meta
+      name="description"
+      content="Thushidan Pathmanathan is a Senior Software Engineer and UI/UX Engineer in Sri Lanka with six years of designing and building user-centred digital experiences."
+    />
+    <link rel="canonical" href="https://thushidan.github.io/my-portfolio/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!--seo-->
-    <!--jsonld-->
-    <script>
-      // Before the first paint: first-time visitors get the portal; Calm mode applies at once.
-      var saved = {}
-      try {
-        saved = (JSON.parse(localStorage.getItem('realm-of-thushidan')) || {}).state || {}
-      } catch (error) {}
-      document.documentElement.setAttribute('data-intro', saved.introSeen ? 'seen' : 'new')
-      if (saved.calmMode) document.documentElement.setAttribute('data-calm', '')
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Thushidan Pathmanathan — Senior Software Engineer &amp; UI/UX Engineer"
+    />
+    <meta
+      property="og:description"
+      content="I design and build user-centred digital experiences that are simple, smart and impactful."
+    />
+    <meta property="og:url" content="https://thushidan.github.io/my-portfolio/" />
+    <meta property="og:image" content="https://thushidan.github.io/my-portfolio/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Thushidan Pathmanathan in profile against red smoke, beside his name"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/images/hero-1672.avif"
+      imagesrcset="/images/hero-1024.avif 1024w, /images/hero-1672.avif 1672w"
+      imagesizes="108vw"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Thushidan Pathmanathan",
+        "jobTitle": "Senior Software Engineer",
+        "url": "https://thushidan.github.io/my-portfolio/",
+        "image": "https://thushidan.github.io/my-portfolio/og-image.jpg",
+        "address": { "@type": "PostalAddress", "addressCountry": "LK" },
+        "alumniOf": "Buckinghamshire New University",
+        "sameAs": [
+          "https://www.linkedin.com/in/thushidan-pathmanathan/",
+          "https://www.behance.net/robertthushid"
+        ]
+      }
     </script>
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <p style="color: #dce8e1; background: #030504; padding: 1rem 1.5rem; font-family: sans-serif">
-        The magic is resting (JavaScript is off), but every page can still be read. Contact:
-        <a style="color: #2be47f" href="mailto:robertthushidan@gmail.com">robertthushidan@gmail.com</a>
-      </p>
+      <div
+        style="
+          color: #f3ece7;
+          background: #060404;
+          padding: 2rem;
+          font-family: system-ui, sans-serif;
+          line-height: 1.5;
+        "
+      >
+        <h1 style="margin: 0 0 0.5rem">Thushidan Pathmanathan</h1>
+        <p style="margin: 0 0 1rem; color: #a99c95">Senior Software Engineer · UI/UX Engineer · Sri Lanka</p>
+        <p style="margin: 0 0 1rem">
+          I design and build user-centred digital experiences that are simple, smart and impactful.
+        </p>
+        <p style="margin: 0">
+          <a style="color: #ff5a1f" href="mailto:robertthushidan@gmail.com">robertthushidan@gmail.com</a> ·
+          <a style="color: #ff5a1f" href="https://www.linkedin.com/in/thushidan-pathmanathan/">LinkedIn</a> ·
+          <a style="color: #ff5a1f" href="https://www.behance.net/robertthushid">Behance</a>
+        </p>
+      </div>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

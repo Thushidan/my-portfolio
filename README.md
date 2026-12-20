@@ -1,22 +1,20 @@
-# Thushidan Pathmanathan · Portfolio
+# Thushidan Pathmanathan — Portfolio
 
-Personal portfolio site, live at **https://thushidan.github.io/my-portfolio/**.
+A one-page portfolio that never scrolls: each section swaps in place behind an ember curtain, with motion by Framer Motion.
 
-Built with React + Vite, Tailwind CSS v4, Framer Motion and Lucide icons.
+Live at https://thushidan.github.io/my-portfolio/
 
-## Run it locally
+## Stack
+
+React 19, Vite, TypeScript, Tailwind CSS v4, Framer Motion and Lucide icons.
+
+## Develop
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173/my-portfolio/
+npm run build      # type-check and build into dist/
+npm run lint
 ```
 
-Then open http://localhost:5173/my-portfolio/.
-
-## Edit the content
-
-All text (profile, skills, experience, links) lives in [`src/data/profile.js`](src/data/profile.js). Each section of the page is a component in [`src/components/`](src/components/).
-
-## Deploy
-
-Every push to `main` builds the site and publishes it to GitHub Pages through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+Content (roles, projects, skills) lives in `src/data/content.ts`, and the sections in `src/data/sections.ts`. Pushing to `main` deploys to GitHub Pages through `.github/workflows/deploy.yml`.

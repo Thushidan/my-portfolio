@@ -14,5 +14,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts", "src/data/content.ts", "src/data/realms.ts"]
+  "include": ["vite.config.ts"]
 }

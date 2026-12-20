@@ -1,0 +1,141 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import 'tailwindcss';
+
+/* ── Palette: taken from the portrait — black studio, red-orange smoke ─────── */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-ink: #060404; /* base: the black of the studio */
+  --color-coal: #0e0908; /* panels and cards */
+  --color-char: #1a110e; /* raised surfaces */
+  --color-ember: #ff5a1f; /* primary accent: the hot edge of the smoke */
+  --color-glow: #ff8a4c; /* light orange highlights */
+  --color-blaze: #e23a1c; /* deeper red-orange */
+  --color-crimson: #8f160d; /* smoke in shadow (decorative only) */
+  --color-bone: #f3ece7; /* text */
+  --color-smoke: #a99c95; /* muted text */
+
+  --font-sans: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-grain: grain 0.9s steps(4) infinite;
+
+  @keyframes grain {
+    0% {
+      transform: translate(0, 0);
+    }
+    25% {
+      transform: translate(-3%, 2%);
+    }
+    50% {
+      transform: translate(2%, -3%);
+    }
+    75% {
+      transform: translate(-2%, -2%);
+    }
+  }
+}
+
+/* The frame's guide lines. Content on large screens sits in the same grid
+   (see the stage utility), so it lines up with the lines and crosses. */
+:root {
+  --row-top: 4.5rem; /* under the header */
+  --row-mid: 38%;
+  --row-low: 69%;
+  --row-bottom: 4rem; /* above the bottom bar */
+}
+
+@media (width >= 48rem) {
+  :root {
+    --row-top: 6rem;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--color-ink);
+    color-scheme: dark;
+  }
+
+  body {
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  ::selection {
+    background: var(--color-ember);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* The custom cursor replaces the pointer only where it is active. */
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* Huge, tight display type (the name, ghost words, headings). */
+@utility display {
+  font-weight: 850;
+  font-stretch: 104%;
+  letter-spacing: -0.045em;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+
+/* Small uppercase labels: indexes, eyebrows, meta. */
+@utility label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Three columns; rows: header band, top → mid, mid → low, low → bottom line, bottom band. */
+@utility stage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows:
+    var(--row-top) calc(var(--row-mid) - var(--row-top)) calc(var(--row-low) - var(--row-mid))
+    minmax(0, 1fr) var(--row-bottom);
+}
+
+/* A quiet scrollbar for views that scroll on small screens. */
+@utility scroller {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(243 236 231 / 0.18) transparent;
+}
+
+/* Film grain over everything, like the photograph. */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
