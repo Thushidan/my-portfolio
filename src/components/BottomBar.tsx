@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react'
 import { useNav } from '../app/context'
 import { owner } from '../data/content'
 import { order, pad, SECTION_IDS } from '../data/sections'
-import { useClock } from '../hooks/useClock'
 import { EASE } from '../lib/motion'
 
 const STEP =
@@ -12,7 +11,6 @@ const STEP =
 export default function BottomBar() {
   const { section, next, prev, go, ready } = useNav()
   const index = SECTION_IDS.indexOf(section)
-  const time = useClock(owner.timeZone)
 
   return (
     <motion.div
@@ -82,10 +80,6 @@ export default function BottomBar() {
           ))}
         </ol>
       </div>
-
-      <p className="label hidden text-smoke xl:block">
-        {owner.location} · <span className="text-bone tabular-nums">{time || '--:--'}</span> GMT+5:30
-      </p>
 
       <ul className="hidden items-center gap-6 sm:flex">
         {[

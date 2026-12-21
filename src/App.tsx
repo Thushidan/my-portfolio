@@ -111,7 +111,7 @@ export default function App() {
   // The transition: the view plays its exit, the curtain sweeps over (up when
   // moving forward, down when moving back), the section swaps underneath, and
   // the curtain carries on off the other side as the new view plays in. Moving
-  // to Experience, the curtain is the hooded snap instead (see Wipe).
+  // to Experience or Work, the curtain is one of the hooded photos instead (see Wipe).
   const swap = useCallback(
     async (id: SectionId, push: boolean) => {
       if (busy.current) return
